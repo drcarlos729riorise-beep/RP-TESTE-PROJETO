@@ -72,10 +72,14 @@ canvas{display:block;width:100%;height:100%}
 <script>
 var MJ,GB,T;window.__DATA=(async()=>{
 const F={gMotoG:"moto_modelo.txt",gMotoS1:"moto_som1.txt",gMotoS2:"moto_som2.txt",gMotoS3:"moto_som3.txt",gMotoS4:"moto_som4.txt"};
-const g=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u+" "+r.status);return r};
-const pm=(async()=>{const j=await (await g("mapa_dados.txt")).json();MJ=j[0];GB=j[1];T=j[2]})();
-const pt=Promise.all(Object.keys(F).map(async id=>{const t=await (await g(F[id])).text();if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r));document.getElementById(id).textContent=t}));
-await Promise.all([pm,pt])})();
+const msg=t=>{const e=document.getElementById("ld");if(e)e.textContent=t};
+/* baixa um arquivo com ate 4 tentativas (rede de celular falha as vezes) e diz QUAL arquivo deu erro */
+const get=async u=>{let er;for(let i=0;i<4;i++){try{msg("Baixando "+u+(i?" (tentativa "+(i+1)+")":"")+"…");const r=await fetch(u+(i?"?t="+Date.now():""));if(!r.ok)throw new Error("HTTP "+r.status+" (arquivo nao encontrado no GitHub?)");return await r.text()}catch(x){er=x;await new Promise(k=>setTimeout(k,1000*(i+1)))}}throw new Error("nao consegui baixar "+u+": "+(er&&er.message))};
+const j=JSON.parse(await get("mapa_dados.txt"));MJ=j[0];GB=j[1];T=j[2];
+const tx={};for(const id in F)tx[id]=await get(F[id]);
+if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r));
+for(const id in F)document.getElementById(id).textContent=tx[id];
+msg("Carregando mapa…")})();
 </script>
 
 <script>
